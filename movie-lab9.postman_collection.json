@@ -1,0 +1,93 @@
+{
+  "info": {
+    "name": "movie-lab9",
+    "_postman_id": "d7f19a3d-1111-4b5a-9e55-abc123abc123",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/api/health"
+      }
+    },
+    {
+      "name": "Create User",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "name",
+              "value": "Alice",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "alice@example.com",
+              "type": "text"
+            },
+            {
+              "key": "phone",
+              "value": "9998887777",
+              "type": "text"
+            },
+            {
+              "key": "profilePicture",
+              "type": "file",
+              "src": ""
+            }
+          ]
+        },
+        "url": "{{BASE_URL}}/api/users"
+      }
+    },
+    {
+      "name": "List Users",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/api/users"
+      }
+    },
+    {
+      "name": "Get User by ID",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/api/users/1"
+      }
+    },
+    {
+      "name": "Update User",
+      "request": {
+        "method": "PUT",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "name",
+              "value": "Alice Updated",
+              "type": "text"
+            }
+          ]
+        },
+        "url": "{{BASE_URL}}/api/users/1"
+      }
+    },
+    {
+      "name": "Delete User",
+      "request": {
+        "method": "DELETE",
+        "url": "{{BASE_URL}}/api/users/1"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:4000"
+    }
+  ]
+}

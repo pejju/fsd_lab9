@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Movie Ticket Booking - Users</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+  <div class="max-w-4xl mx-auto p-6">
+    <h1 class="text-3xl font-bold mb-4">🎬 Movie Ticket Booking - User Registration</h1>
+
+    <form id="regForm" class="bg-white rounded-2xl shadow p-6 space-y-4">
+      <div>
+        <label class="block text-sm font-medium">Name</label>
+        <input name="name" required class="mt-1 w-full border rounded-xl p-2" placeholder="Your name" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Email</label>
+        <input name="email" type="email" required class="mt-1 w-full border rounded-xl p-2" placeholder="youremail@example.com" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Phone</label>
+        <input name="phone" required class="mt-1 w-full border rounded-xl p-2" placeholder="9876543210" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Profile Picture</label>
+        <input name="profilePicture" type="file" accept="image/*" class="mt-1 w-full" />
+      </div>
+      <button class="px-4 py-2 rounded-xl bg-black text-white" type="submit">Register</button>
+    </form>
+
+    <div class="mt-8 flex items-center justify-between">
+      <h2 class="text-2xl font-semibold">Registered Users</h2>
+      <button id="refreshBtn" class="px-3 py-2 rounded-xl border">Refresh</button>
+    </div>
+
+    <div id="users" class="mt-4 grid gap-4"></div>
+  </div>
+
+<script>
+const API_BASE = (localStorage.getItem('API_BASE')) || 'http://localhost:4000';
+
+document.getElementById('regForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const data = new FormData(form);
+  try {
+    const res = await fetch(API_BASE + '/api/users', {
+      method: 'POST',
+      body: data
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || 'Failed to register');
+    form.reset();
+    loadUsers();
+    alert('Registered! (Email will be sent if mail credentials are configured)');
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+async function loadUsers() {
+  const res = await fetch(API_BASE + '/api/users');
+  const users = await res.json();
+  const container = document.getElementById('users');
+  container.innerHTML = '';
+  users.forEach(u => {
+    const card = document.createElement('div');
+    card.className = 'bg-white shadow rounded-2xl p-4 flex gap-4 items-center';
+    card.innerHTML = `
+      <img src="${API_BASE + (u.profile_picture || '/uploads/placeholder.png')}" onerror="this.src='https://via.placeholder.com/80'" class="w-20 h-20 rounded-xl object-cover border" />
+      <div class="flex-1">
+        <div class="font-semibold">${u.name}</div>
+        <div class="text-sm text-gray-600">${u.email} • ${u.phone}</div>
+        <div class="text-xs text-gray-400">ID: ${u.id}</div>
+      </div>
+      <div class="flex gap-2">
+        <button class="px-3 py-1 border rounded" onclick="editUser(${u.id})">Edit</button>
+        <button class="px-3 py-1 border rounded" onclick="deleteUser(${u.id})">Delete</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+async function deleteUser(id) {
+  if (!confirm('Delete user #' + id + '?')) return;
+  const res = await fetch(API_BASE + '/api/users/' + id, { method: 'DELETE' });
+  if (res.ok) loadUsers(); else alert('Failed to delete');
+}
+
+async function editUser(id) {
+  const name = prompt('New name (leave blank to keep):');
+  const email = prompt('New email (leave blank to keep):');
+  const phone = prompt('New phone (leave blank to keep):');
+  const formData = new FormData();
+  if (name) formData.append('name', name);
+  if (email) formData.append('email', email);
+  if (phone) formData.append('phone', phone);
+  const res = await fetch(API_BASE + '/api/users/' + id, {
+    method: 'PUT',
+    body: formData
+  });
+  if (res.ok) loadUsers(); else alert('Failed to update');
+}
+
+document.getElementById('refreshBtn').addEventListener('click', loadUsers);
+loadUsers();
+</script>
+</body>
+</html>
